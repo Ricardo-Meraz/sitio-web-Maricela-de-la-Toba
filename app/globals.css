@@ -1,26 +1,829 @@
-@import "tailwindcss";
+@font-face {
+  font-family: "Bricolage Grotesque";
+  src: url("/fonts/bricolage-grotesque.woff2") format("woff2");
+  font-weight: 700 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Manrope";
+  src: url("/fonts/manrope.woff2") format("woff2");
+  font-weight: 400 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Instrument Serif";
+  src: url("/fonts/instrument-serif.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --grafito: #131711;
+  --sombra: #191d15;
+  --panel: #22271d;
+  --regla-oscura: #3a4233;
+  --marfil: #faf9f0;
+  --texto-oscuro: #b6c0ae;
+  --lima: #dfeea1;
+  --papel: #f4f4ec;
+  --tinta: #1b2118;
+  --texto-claro: #525c4d;
+  --paspartu: #e5e7da;
+  --regla-clara: #d7dccb;
+  --fuente-titulo: "Bricolage Grotesque", "Arial", sans-serif;
+  --fuente-texto: "Manrope", "Arial", sans-serif;
+  --margen: clamp(24px, 4.167vw, 60px);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  margin: 0;
+  background: var(--grafito);
+  font: 400 16px/1.6 var(--fuente-texto);
+}
+
+h1,
+h2,
+h3,
+p,
+figure,
+blockquote,
+dl,
+dd {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid #739443;
+  outline-offset: 4px;
+}
+
+.saltar {
+  position: fixed;
+  z-index: 3;
+  top: 12px;
+  left: 12px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  background: var(--lima);
+  color: var(--tinta);
+  transform: translateY(-150%);
+}
+
+.saltar:focus {
+  transform: none;
+}
+
+.tema-oscuro {
+  --fondo: var(--grafito);
+  --texto: var(--marfil);
+  --secundario: var(--texto-oscuro);
+  --regla: var(--regla-oscura);
+  --activo: var(--regla-oscura);
+  --marca: var(--lima);
+  --acento-texto: var(--lima);
+}
+
+.tema-claro {
+  --fondo: var(--papel);
+  --texto: var(--tinta);
+  --secundario: var(--texto-claro);
+  --regla: var(--regla-clara);
+  --activo: var(--marfil);
+  --marca: var(--tinta);
+  --acento-texto: var(--texto-claro);
+}
+
+.sitio {
+  display: flex;
+  min-height: 100vh;
+  flex-direction: column;
+  background: var(--fondo);
+  color: var(--texto);
+}
+
+.contenedor {
+  width: min(1320px, calc(100% - 2 * var(--margen)));
+  margin-inline: auto;
+}
+
+.pagina {
+  flex: 1;
+  animation: mostrar 220ms ease-out both;
+}
+
+@keyframes mostrar {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.encabezado {
+  display: grid;
+  min-height: 86px;
+  align-items: center;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 16px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.encabezado > :last-child {
+  justify-self: end;
+}
+
+.marca {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  width: fit-content;
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 24px;
+  letter-spacing: -0.38px;
+}
+
+.marca-simbolo {
+  width: 10px;
+  height: 10px;
+  flex: 0 0 auto;
+  border-radius: 2px;
+  background: var(--marca);
+}
+
+.menu {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid var(--regla);
+  border-radius: 32px;
+  padding: 4px;
+}
+
+.menu-enlace {
+  display: grid;
+  place-items: center;
+  padding: 8px 18px;
+  border-radius: 22px;
+  color: var(--secundario);
+  white-space: nowrap;
+  line-height: 20px;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+.menu-enlace[aria-current],
+.menu-enlace:hover {
+  color: var(--texto);
+  background: var(--activo);
+}
+
+.accion,
+.regresar {
+  display: inline-flex;
+  width: fit-content;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 11px 19px;
+  border: 1px solid var(--regla);
+  border-radius: 30px;
+  color: var(--texto);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  transition: background-color 180ms ease, transform 180ms ease, border-color 180ms ease;
+}
+
+.accion--contorno:hover,
+.regresar:hover {
+  background: var(--activo);
+}
+
+.accion--principal {
+  border-color: transparent;
+  background: var(--lima);
+  color: var(--tinta);
+}
+
+.accion--principal:hover {
+  background: #ebf7bb;
+  transform: translateY(-2px);
+}
+
+.accion--piedra {
+  border-color: transparent;
+  background: var(--paspartu);
+  color: var(--tinta);
+}
+
+.accion--piedra:hover {
+  border-color: var(--texto-claro);
+}
+
+.icono {
+  display: block;
+  flex: 0 0 auto;
+}
+
+.versales {
+  color: var(--acento-texto);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 17px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.introduccion {
+  color: var(--secundario);
+  font-size: 19px;
+  line-height: 29px;
+}
+
+.leyenda {
+  color: var(--secundario);
+  font-size: 13px;
+  line-height: 19px;
+}
+
+.etiqueta {
+  color: var(--secundario);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.cita {
+  font: italic 400 clamp(39px, 4.028vw, 58px) / 1 "Instrument Serif", Georgia, serif;
+  letter-spacing: -0.6px;
+}
+
+.imagen-cubierta {
+  object-fit: cover;
+}
+
+.portada {
+  position: relative;
+  isolation: isolate;
+  width: min(1344px, calc(100% - 2 * clamp(20px, 3.333vw, 48px)));
+  aspect-ratio: 2 / 1;
+  min-height: 514px;
+  margin: 12px auto 0;
+  overflow: clip;
+  border-radius: 30px;
+  background: var(--sombra);
+}
+
+.portada-imagen,
+.portada-degradado {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+.portada-imagen {
+  inset-inline-start: 32.74%;
+}
+
+.portada-degradado {
+  background: linear-gradient(
+    90deg,
+    #191d15 31%,
+    rgb(25 29 21 / 89%) 40.5%,
+    rgb(25 29 21 / 40%) 51.5%,
+    rgb(25 29 21 / 0%) 65.5%
+  );
+}
+
+.portada-texto {
+  display: grid;
+  justify-items: start;
+  gap: 20px;
+  width: fit-content;
+  max-width: 100%;
+  padding: clamp(90px, 8.889vw, 128px) 0 40px clamp(32px, 4.306vw, 62px);
+}
+
+.portada h1 {
+  font: 800 clamp(70px, 8.681vw, 125px) / 0.888 var(--fuente-titulo);
+  letter-spacing: -0.0288em;
+}
+
+.portada-ficha {
+  position: absolute;
+  right: 42px;
+  bottom: 27px;
+  display: flex;
+  width: 284px;
+  min-height: 76px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: var(--grafito);
+  transition: background-color 180ms ease;
+}
+
+.portada-ficha:hover {
+  background: var(--panel);
+}
+
+.portada-ficha strong {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.portada-ficha .leyenda {
+  display: block;
+}
+
+.portada-flecha,
+.tarjeta-flecha {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--panel);
+}
+
+.destacadas {
+  display: grid;
+  gap: 28px;
+  padding-block: 48px 72px;
+}
+
+.destacadas-encabezado,
+.galeria-encabezado,
+.galeria-barra {
+  display: flex;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.destacadas-encabezado {
+  align-items: center;
+}
+
+.destacadas h2 {
+  font: 700 clamp(36px, 3.889vw, 56px) / 1.04 var(--fuente-titulo);
+  letter-spacing: -0.039em;
+}
+
+.catalogo {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 24px;
+}
+
+.catalogo--completo {
+  grid-template-columns: minmax(0, 574fr) minmax(0, 722fr);
+  align-items: stretch;
+}
+
+.catalogo-lateral {
+  display: grid;
+  gap: 16px;
+}
+
+.tarjeta {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  overflow: clip;
+  border-radius: 24px;
+  background: var(--paspartu);
+  color: var(--tinta);
+}
+
+.tarjeta--horizontal {
+  display: grid;
+  min-height: 216px;
+  grid-template-columns: minmax(0, 342fr) minmax(0, 380fr);
+}
+
+.tarjeta-imagen,
+.obra-imagen,
+.presentacion-retrato,
+.artista-imagen {
+  position: relative;
+  overflow: clip;
+}
+
+.tarjeta-imagen {
+  aspect-ratio: 574 / 360;
+}
+
+.catalogo--completo > .tarjeta .tarjeta-imagen {
+  flex: 1;
+  aspect-ratio: auto;
+}
+
+.tarjeta--horizontal .tarjeta-imagen {
+  aspect-ratio: auto;
+}
+
+.tarjeta-imagen .imagen-cubierta {
+  transition: transform 270ms ease-out;
+}
+
+.tarjeta:hover .imagen-cubierta {
+  transform: scale(1.045);
+}
+
+.tarjeta-info {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 24px;
+}
+
+.tarjeta--horizontal .tarjeta-info {
+  padding-inline: 20px;
+}
+
+.tarjeta-info h3 {
+  font: 700 clamp(22px, 2.014vw, 29px) / 1.1 var(--fuente-titulo);
+  letter-spacing: -0.029em;
+}
+
+.tarjeta-info p {
+  margin-top: 4px;
+  color: var(--texto-claro);
+  font-size: 13px;
+  line-height: 19px;
+}
+
+.tarjeta-flecha {
+  background: var(--marfil);
+}
+
+.presentacion {
+  padding-bottom: 72px;
+}
+
+.presentacion-contenido {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 500fr) minmax(0, 624fr);
+  gap: clamp(30px, 4.444vw, 64px);
+  padding: 40px 48px;
+  border-radius: 28px;
+  background: var(--fondo);
+  color: var(--texto);
+}
+
+.presentacion-retrato {
+  aspect-ratio: 500 / 404;
+  border-radius: 19px;
+}
+
+.presentacion-texto,
+.artista-texto,
+.ficha-texto {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 24px;
+}
+
+.presentacion-texto .cita {
+  max-width: 565px;
+}
+
+.galeria {
+  display: grid;
+  align-content: start;
+  gap: 24px;
+  padding-block: 44px 64px;
+}
+
+.galeria-encabezado {
+  align-items: flex-end;
+}
+
+.galeria-encabezado h1 {
+  font: 800 clamp(70px, 7.9167vw, 114px) / 0.956 var(--fuente-titulo);
+  letter-spacing: -0.0263em;
+}
+
+.galeria-encabezado .introduccion {
+  width: min(310px, 40%);
+}
+
+.galeria-barra {
+  align-items: center;
+  padding-top: 24px;
+  border-top: 1px solid var(--regla);
+}
+
+.filtros,
+.pie-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.filtro {
+  min-height: 42px;
+  padding: 9px 17px;
+  border: 1px solid var(--regla);
+  border-radius: 24px;
+  background: none;
+  color: var(--texto);
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+.filtro:hover {
+  background: var(--paspartu);
+}
+
+.filtro[aria-pressed="true"] {
+  border-color: var(--tinta);
+  background: var(--tinta);
+  color: var(--marfil);
+}
+
+.ficha {
+  display: grid;
+  align-content: start;
+  gap: 20px;
+  padding-block: 28px 60px;
+}
+
+.regresar {
+  min-height: 40px;
+  gap: 8px;
+  padding: 8px 14px;
+}
+
+.ficha-contenido {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 748fr) minmax(0, 512fr);
+  gap: clamp(28px, 4.167vw, 60px);
+}
+
+.obra-imagen {
+  aspect-ratio: 748 / 604;
+  border-radius: 24px;
+  background: var(--sombra);
+}
+
+.obra-imagen img {
+  object-fit: contain;
+}
+
+.obra-imagen--diptico-geometrico img {
+  object-fit: cover;
+}
+
+.obra figcaption,
+.artista-retrato figcaption {
+  margin-top: 10px;
+}
+
+figcaption a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.ficha-titulo {
+  display: grid;
+  gap: 10px;
+}
+
+.ficha h1,
+.artista h1 {
+  font: 800 clamp(48px, 5.347vw, 77px) / 0.99 var(--fuente-titulo);
+  letter-spacing: -0.028em;
+}
+
+.ficha-texto .introduccion {
+  max-width: 475px;
+}
+
+.datos-obra {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 16px;
+}
+
+.dato-obra {
+  min-height: 86px;
+  padding: 12px 16px;
+  border-radius: 13px;
+  background: var(--panel);
+}
+
+.dato-obra dt {
+  color: var(--secundario);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 15px;
+  letter-spacing: 0.85px;
+  text-transform: uppercase;
+}
+
+.dato-obra dd {
+  margin-top: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.artista {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 658fr) minmax(0, 614fr);
+  gap: clamp(30px, 3.333vw, 48px);
+  padding-block: 40px 64px;
+}
+
+.artista-imagen {
+  aspect-ratio: 658 / 618;
+  border-radius: 26px;
+}
+
+.artista-texto .introduccion {
+  max-width: 535px;
+}
+
+.artista-texto .cita {
+  max-width: 558px;
+}
+
+.pie {
+  padding-block: 40px;
+  background: var(--fondo);
+  color: var(--texto);
+}
+
+.pie-contenido {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding-top: 24px;
+  border-top: 1px solid var(--regla);
+}
+
+.pie-contenido .leyenda {
+  margin-top: 6px;
+}
+
+@media (max-width: 1040px) {
+  .tarjeta--horizontal {
+    min-height: 170px;
+  }
+
+  .tarjeta-info {
+    padding-inline: 16px;
+  }
+
+  .tarjeta--horizontal .tarjeta-info {
+    padding-inline: 12px;
+  }
+
+  .portada-ficha {
+    right: 24px;
+    bottom: 22px;
+    width: 242px;
+  }
+}
+
+@media (max-width: 860px) {
+  .catalogo--completo,
+  .ficha-contenido,
+  .artista,
+  .presentacion-contenido {
+    grid-template-columns: 1fr;
+  }
+
+  .catalogo--completo > .tarjeta .tarjeta-imagen {
+    flex: none;
+    aspect-ratio: 574 / 360;
+  }
+
+  .portada {
+    aspect-ratio: auto;
+  }
+
+  .ficha-texto,
+  .artista-texto {
+    max-width: 600px;
+  }
+}
+
+@media (max-width: 600px) {
+  .encabezado {
+    grid-template-columns: 1fr auto;
+    gap: 12px;
+    padding-block: 14px;
+  }
+
+  .menu {
+    width: fit-content;
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .encabezado > :last-child {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .portada {
+    display: grid;
+    min-height: 540px;
+  }
+
+  .portada-imagen {
+    inset-inline-start: 0;
+  }
+
+  .portada-degradado {
+    background: linear-gradient(90deg, rgb(25 29 21 / 92%), rgb(25 29 21 / 30%));
+  }
+
+  .portada-texto {
+    padding: 48px 20px 24px;
+  }
+
+  .portada h1 {
+    font-size: clamp(50px, 12vw, 70px);
+  }
+
+  .portada-ficha {
+    position: relative;
+    right: auto;
+    bottom: auto;
+    align-self: end;
+    margin: 0 20px 20px;
+  }
+
+  .salto-portada {
+    display: none;
+  }
+
+  .galeria-encabezado,
+  .destacadas-encabezado,
+  .pie-contenido {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .galeria-encabezado .introduccion {
+    width: auto;
+  }
+
+  .catalogo {
+    grid-template-columns: 1fr;
+  }
+
+  .presentacion-contenido {
+    padding: 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }
