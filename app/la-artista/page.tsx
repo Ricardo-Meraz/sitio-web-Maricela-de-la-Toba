@@ -7,8 +7,8 @@ export const metadata: Metadata = { title: "La artista" };
 
 export default function LaArtista() {
   return (
-    <div className="sitio tema-claro">
-      <Encabezado activa="artista" clara />
+    <div className="sitio">
+      <Encabezado activa="artista" />
       <main id="contenido-artista" className="pagina contenedor artista" tabIndex={-1}>
         <figure className="artista-retrato">
           <div className="artista-imagen">

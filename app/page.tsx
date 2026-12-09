@@ -1,62 +1,28 @@
 import Image from "next/image";
-import Link from "next/link";
+import { CarruselPortada } from "./_components/carrusel-portada";
 import {
   CuadriculaObras,
   Encabezado,
   EnlaceAccion,
-  Icono,
   PieDePagina,
 } from "./_components/portafolio";
-import { cita, obras, retrato, rutaObra } from "./_data/catalogo";
+import { cita, obrasDestacadas, retrato } from "./_data/catalogo";
 
 export default function Inicio() {
-  const principal = obras[0];
-
   return (
-    <div className="sitio tema-oscuro">
+    <div className="sitio">
       <Encabezado activa="inicio" />
       <main id="contenido-inicio" className="pagina" tabIndex={-1}>
-        <section className="portada" aria-labelledby="titulo">
-          <div className="portada-imagen">
-            <Image
-              src={principal.imagen}
-              alt={principal.alt}
-              fill
-              sizes="(max-width: 800px) 95vw, (max-width: 1440px) 65vw, 904px"
-              preload
-              className="imagen-cubierta"
-            />
-          </div>
-          <div className="portada-degradado" aria-hidden="true" />
-          <div className="portada-texto">
-            <p className="versales">Pintora y poeta</p>
-            <h1 id="titulo">Maricela<br />de la Toba</h1>
-            <p className="introduccion">
-              Pintura figurativa, abstracción y litografía<br className="salto-portada" /> desde Monterrey.
-            </p>
-            <EnlaceAccion href="/galeria" apariencia="principal" flecha="derecha-tinta">
-              Explorar galería
-            </EnlaceAccion>
-          </div>
-          <Link className="portada-ficha" href={rutaObra(principal)}>
-            <span>
-              <strong>{principal.titulo}</strong>
-              <span className="leyenda">2016 · Técnica mixta</span>
-            </span>
-            <span className="portada-flecha" aria-hidden="true">
-              <Icono flecha="diagonal-marfil" />
-            </span>
-          </Link>
-        </section>
+        <CarruselPortada lista={obrasDestacadas} />
         <section className="contenedor destacadas" aria-labelledby="destacadas">
           <div className="destacadas-encabezado">
             <h2 id="destacadas">Obra seleccionada</h2>
             <EnlaceAccion href="/galeria" flecha="diagonal-marfil">Ver galería</EnlaceAccion>
           </div>
-          <CuadriculaObras lista={obras} />
+          <CuadriculaObras lista={obrasDestacadas.slice(0, 3)} seleccion />
         </section>
         <section className="contenedor presentacion" aria-label="Sobre la artista">
-          <div className="presentacion-contenido tema-claro">
+          <div className="presentacion-contenido">
             <div className="presentacion-retrato">
               <Image
                 src={retrato.imagen}

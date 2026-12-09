@@ -6,8 +6,8 @@ export const metadata: Metadata = { title: "Galería" };
 
 export default function Galeria() {
   return (
-    <div className="sitio tema-claro">
-      <Encabezado activa="galeria" clara />
+    <div className="sitio">
+      <Encabezado activa="galeria" />
       <main id="contenido-galeria" className="pagina contenedor galeria" tabIndex={-1}>
         <div className="galeria-encabezado">
           <h1>Galería</h1>

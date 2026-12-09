@@ -34,7 +34,7 @@ export default async function FichaObra({ params }: PageProps<"/galeria/[slug]">
   const idContenido = "contenido-" + obra.slug;
 
   return (
-    <div className="sitio tema-oscuro">
+    <div className="sitio">
       <Encabezado activa="galeria" idContenido={idContenido} />
       <main id={idContenido} className="pagina contenedor ficha" tabIndex={-1}>
         <Link href="/galeria" className="regresar" aria-label="Volver a la galería">
@@ -56,6 +56,7 @@ export default async function FichaObra({ params }: PageProps<"/galeria/[slug]">
               <a href={obra.fuente} target="_blank" rel="noopener noreferrer">
                 Imagen · {obra.credito}
               </a>
+              {obra.notaImagen ? <p className="nota-imagen">{obra.notaImagen}</p> : null}
             </figcaption>
           </figure>
           <div className="ficha-texto">
@@ -64,6 +65,7 @@ export default async function FichaObra({ params }: PageProps<"/galeria/[slug]">
               <h1>{obra.titulo}</h1>
             </div>
             <p className="introduccion">{obra.descripcion}</p>
+            {obra.tituloDescriptivo ? <p className="nota-obra leyenda">Nombre descriptivo para identificar la imagen. El título original no está documentado en la fuente.</p> : null}
             <dl className="datos-obra">
               {obra.datos.map(({ etiqueta, valor }) => (
                 <div className="dato-obra" key={etiqueta}>
@@ -72,6 +74,9 @@ export default async function FichaObra({ params }: PageProps<"/galeria/[slug]">
                 </div>
               ))}
             </dl>
+            <a className="fuente-obra" href={obra.fuente} target="_blank" rel="noopener noreferrer">
+              Consultar fuente · {obra.credito}<Icono flecha="diagonal-marfil" />
+            </a>
             <EnlaceAccion href={consulta} externo apariencia="principal" flecha="diagonal-tinta">
               Consultar por WhatsApp
             </EnlaceAccion>

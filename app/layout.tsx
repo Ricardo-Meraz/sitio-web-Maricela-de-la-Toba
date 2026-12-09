@@ -14,7 +14,13 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="es-MX">
+    <html lang="es-MX" data-tema="oscuro" suppressHydrationWarning>
+      <head>
+        {/* Se ejecuta antes del primer pintado, también con las rutas estáticas. */}
+        <script id="tema-inicial" dangerouslySetInnerHTML={{ __html:
+          'try{document.documentElement.dataset.tema=localStorage.getItem("delatoba-tema-v1")==="claro"?"claro":"oscuro"}catch{}',
+        }} />
+      </head>
       <body>{children}</body>
     </html>
   );

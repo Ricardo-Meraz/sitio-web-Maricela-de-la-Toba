@@ -1,7 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
-import type { ReactNode } from "react";
-import { contacto, instagram, rutaObra, type Obra } from "../_data/catalogo";
+import type { CSSProperties, ReactNode } from "react";
+import { contacto, facebook, instagram, rutaObra, type Obra } from "../_data/catalogo";
+import { SelectorTema } from "./selector-tema";
+import { RevelarObras } from "./revelar-obras";
 
 type Seccion = "inicio" | "galeria" | "artista";
 type Flecha = "diagonal-tinta" | "diagonal-marfil" | "derecha-tinta" | "izquierda-marfil";
@@ -14,15 +16,11 @@ const navegacion = [
 ] as const;
 
 export function Icono({ flecha }: { flecha: Flecha }) {
+  const diagonal = flecha.startsWith("diagonal");
   return (
-    <Image
-      className="icono"
-      src={"/iconos/" + flecha + ".svg"}
-      width={18}
-      height={18}
-      alt=""
-      unoptimized
-    />
+    <svg className="icono" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d={diagonal ? "M6 18 18 6M6 6h12v12" : flecha === "izquierda-marfil" ? "M20 12H4m7-7-7 7 7 7" : "M4 12h16m-7-7 7 7-7 7"} />
+    </svg>
   );
 }
 
@@ -64,11 +62,9 @@ export function EnlaceAccion({
 
 export function Encabezado({
   activa,
-  clara = false,
   idContenido = "contenido-" + activa,
 }: {
   activa: Seccion;
-  clara?: boolean;
   idContenido?: string;
 }) {
   return (
@@ -91,13 +87,10 @@ export function Encabezado({
             </Link>
           ))}
         </nav>
-        <EnlaceAccion
-          href={contacto}
-          externo
-          flecha={clara ? "diagonal-tinta" : "diagonal-marfil"}
-        >
-          Contacto
-        </EnlaceAccion>
+        <div className="encabezado-acciones">
+          <EnlaceAccion href={contacto} externo flecha="diagonal-marfil">Contacto</EnlaceAccion>
+          <SelectorTema />
+        </div>
       </header>
     </>
   );
@@ -105,7 +98,7 @@ export function Encabezado({
 
 export function PieDePagina() {
   return (
-    <footer className="pie tema-oscuro">
+    <footer className="pie">
       <div className="contenedor pie-contenido">
         <div>
           <Link href="/" className="marca">
@@ -116,6 +109,9 @@ export function PieDePagina() {
         <div className="pie-acciones">
           <EnlaceAccion href={instagram} externo flecha="diagonal-marfil">
             Instagram
+          </EnlaceAccion>
+          <EnlaceAccion href={facebook} externo flecha="diagonal-marfil">
+            Facebook
           </EnlaceAccion>
           <EnlaceAccion
             href={contacto}
@@ -131,19 +127,22 @@ export function PieDePagina() {
   );
 }
 
-function TarjetaObra({ obra, horizontal }: { obra: Obra; horizontal?: boolean }) {
+function TarjetaObra({ obra, horizontal, orden = 0, seleccion }: { obra: Obra; horizontal?: boolean; orden?: number; seleccion?: boolean }) {
   return (
     <Link
       href={rutaObra(obra)}
       className={horizontal ? "tarjeta tarjeta--horizontal" : "tarjeta"}
+      data-entrada
+      style={{ "--orden": orden % 3 } as CSSProperties}
     >
       <div className="tarjeta-imagen">
         <Image
           src={obra.imagen}
           alt={obra.alt}
           fill
-          sizes={horizontal ? "(max-width: 900px) 50vw, 342px" : "(max-width: 900px) 94vw, 650px"}
+          sizes={horizontal ? "(max-width: 600px) 42vw, 342px" : seleccion ? "(max-width: 860px) 90vw, 650px" : "(max-width: 600px) 90vw, (max-width: 1000px) 45vw, 424px"}
           className="imagen-cubierta"
+          style={{ objectPosition: obra.encuadre ?? "center" }}
         />
       </div>
       <div className="tarjeta-info">
@@ -159,24 +158,28 @@ function TarjetaObra({ obra, horizontal }: { obra: Obra; horizontal?: boolean })
   );
 }
 
-export function CuadriculaObras({ lista }: { lista: readonly Obra[] }) {
-  if (lista.length === 3) {
+export function CuadriculaObras({ lista, seleccion = false }: { lista: readonly Obra[]; seleccion?: boolean }) {
+  if (seleccion && lista.length === 3) {
     const [principal, ...secundarias] = lista;
     return (
-      <div className="catalogo catalogo--completo">
-        <TarjetaObra obra={principal} />
-        <div className="catalogo-lateral">
-          {secundarias.map((obra) => (
-            <TarjetaObra key={obra.slug} obra={obra} horizontal />
-          ))}
+      <RevelarObras>
+        <div className="catalogo catalogo--completo">
+          <TarjetaObra obra={principal} seleccion />
+          <div className="catalogo-lateral">
+            {secundarias.map((obra, indice) => (
+              <TarjetaObra key={obra.slug} obra={obra} horizontal orden={indice + 1} />
+            ))}
+          </div>
         </div>
-      </div>
+      </RevelarObras>
     );
   }
 
   return (
-    <div className="catalogo">
-      {lista.map((obra) => <TarjetaObra key={obra.slug} obra={obra} />)}
-    </div>
+    <RevelarObras>
+      <div className="catalogo">
+        {lista.map((obra, indice) => <TarjetaObra key={obra.slug} obra={obra} orden={indice} />)}
+      </div>
+    </RevelarObras>
   );
 }
