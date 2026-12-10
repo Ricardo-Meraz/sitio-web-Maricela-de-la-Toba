@@ -118,10 +118,10 @@ export function CarruselPortada({ lista }: { lista: readonly Obra[] }) {
               src={pieza.imagen}
               alt={pieza.alt}
               fill
-              sizes="(max-width: 600px) 100vw, (max-width: 1440px) 65vw, 904px"
+              sizes="(max-width: 600px) calc(100vw - 40px), (max-width: 666px) calc(72vw - 28.8px), 67.68vw"
               preload={indice === 0}
               className="imagen-cubierta"
-              style={{ objectPosition: pieza.encuadre ?? "center" }}
+              style={{ objectPosition: pieza.encuadrePortada ?? pieza.encuadre ?? "center", objectFit: pieza.ajustePortada ?? "cover" }}
             />
           </div>
         ))}

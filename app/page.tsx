@@ -28,7 +28,7 @@ export default function Inicio() {
                 src={retrato.imagen}
                 alt={retrato.alt}
                 fill
-                sizes="(max-width: 900px) 90vw, 500px"
+                sizes="(max-width: 666px) calc(100vw - 88px), (max-width: 860px) 88vw, 38vw"
                 className="imagen-cubierta"
               />
             </div>

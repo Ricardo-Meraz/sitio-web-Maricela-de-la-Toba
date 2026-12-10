@@ -140,7 +140,11 @@ function TarjetaObra({ obra, horizontal, orden = 0, seleccion }: { obra: Obra; h
           src={obra.imagen}
           alt={obra.alt}
           fill
-          sizes={horizontal ? "(max-width: 600px) 42vw, 342px" : seleccion ? "(max-width: 860px) 90vw, 650px" : "(max-width: 600px) 90vw, (max-width: 1000px) 45vw, 424px"}
+          sizes={horizontal
+            ? "(max-width: 600px) calc(100vw - 40px), (max-width: 860px) calc(47vw - 10px), (max-width: 1799px) 25vw, 30.34vw"
+            : seleccion
+              ? "(max-width: 666px) calc(100vw - 40px), (max-width: 860px) 94vw, (max-width: 1799px) 41vw, 30.34vw"
+              : "(max-width: 600px) calc(100vw - 40px), (max-width: 1040px) calc(47vw - 10px), (max-width: 1599px) calc((94vw - clamp(20px, 1.5vw, 56px) * 2) / 3), (max-width: 2199px) 22.375vw, (max-width: 2999px) 17.6vw, calc((94vw - clamp(20px, 1.5vw, 56px) * 5) / 6)"}
           className="imagen-cubierta"
           style={{ objectPosition: obra.encuadre ?? "center" }}
         />

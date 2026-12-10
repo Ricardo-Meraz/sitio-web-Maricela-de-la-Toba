@@ -13,6 +13,8 @@ export interface Obra {
   tituloDescriptivo?: boolean;
   notaImagen?: string;
   encuadre?: string;
+  encuadrePortada?: string;
+  ajustePortada?: "cover" | "contain";
   datos: readonly { etiqueta: string; valor: string }[];
 }
 
@@ -23,6 +25,7 @@ export const obras: readonly Obra[] = [
     categoria: "Figurativa",
     pie: "Técnica mixta · 2016",
     imagen: "/obras/mi-geografia.webp",
+    encuadrePortada: "center 35%",
     alt: "Figura de perfil rodeada por peces y una luna en tonos dorados",
     descripcion:
       "Peces, mar y luna se encuentran en esta pieza de la serie Luna, Sol. Dualidad.",
@@ -42,6 +45,7 @@ export const obras: readonly Obra[] = [
     categoria: "Figurativa",
     pie: "Pintura figurativa",
     imagen: "/obras/figura-y-balanza.webp",
+    encuadrePortada: "center 40%",
     alt: "Figura de cabello dorado con una balanza y un ave",
     descripcion:
       "El cabello de la figura rodea una balanza y un ave en una composición de tonos ocres.",
@@ -79,6 +83,7 @@ export const obras: readonly Obra[] = [
     pie: "Título original no documentado",
     imagen: "/obras/pavo-real.webp",
     encuadre: "center 38%",
+    encuadrePortada: "center 55%",
     alt: "Cabeza de un pavo real azul y turquesa sobre planos geométricos dorados",
     descripcion: "Un pavo real de plumaje azul y turquesa ocupa el primer plano, frente a una composición geométrica de tonos dorados y oscuros.",
     credito: "Maricela de la Toba · Facebook oficial",
@@ -95,6 +100,7 @@ export const obras: readonly Obra[] = [
     categoria: "Figurativa",
     pie: "Título original no documentado",
     imagen: "/obras/peces-koi.webp",
+    encuadrePortada: "center 45%",
     alt: "Peces blancos, azules y dorados de aletas largas sobre un fondo negro",
     descripcion: "Peces de aletas alargadas se cruzan sobre un fondo negro. El blanco, el azul y el dorado dibujan sus cuerpos y sus movimientos.",
     credito: "Maricela de la Toba · Facebook oficial",
@@ -110,6 +116,7 @@ export const obras: readonly Obra[] = [
     categoria: "Abstracta",
     pie: "Óleo sobre tela · 2007",
     imagen: "/obras/composicion-cuadrados-rojos.webp",
+    ajustePortada: "contain",
     alt: "Cuadrados y rombos rojos y anaranjados dispuestos sobre una franja oscura horizontal",
     descripcion: "Una sucesión de cuadrados y rombos rojos y anaranjados recorre una composición horizontal. La ficha de subasta conserva el título en inglés.",
     credito: "Vogt Auction Galleries · registro en MutualArt",

@@ -16,7 +16,7 @@ export default function LaArtista() {
               src={retrato.imagen}
               alt={retrato.alt}
               fill
-              sizes="(max-width: 860px) 94vw, (max-width: 1440px) 48vw, 658px"
+              sizes="(max-width: 666px) calc(100vw - 40px), (max-width: 860px) 94vw, 47vw"
               preload
               className="imagen-cubierta"
             />
