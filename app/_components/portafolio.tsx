@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
-import { contacto, facebook, instagram, rutaObra, type Obra } from "../_data/catalogo";
+import { contacto, facebook, instagram, retrato, rutaObra, type Obra } from "../_data/catalogo";
 import { SelectorTema } from "./selector-tema";
 import { RevelarObras } from "./revelar-obras";
 
@@ -127,11 +127,42 @@ export function PieDePagina() {
   );
 }
 
-function TarjetaObra({ obra, horizontal, orden = 0, seleccion }: { obra: Obra; horizontal?: boolean; orden?: number; seleccion?: boolean }) {
+export function RetratoArtista({ preload = false }: { preload?: boolean }) {
+  return (
+    <figure className="retrato-artista">
+      <Image
+        src={retrato.imagen}
+        alt={retrato.alt}
+        width={retrato.ancho}
+        height={retrato.alto}
+        sizes="(max-width: 460px) calc(100vw - 40px), 420px"
+        preload={preload}
+        className="retrato-imagen"
+      />
+      <figcaption className="leyenda">
+        Fotografía publicada por{" "}
+        <a href={retrato.fuente} target="_blank" rel="noopener noreferrer">
+          {retrato.credito}
+        </a>
+      </figcaption>
+    </figure>
+  );
+}
+
+function TarjetaObra({ obra, orden = 0, seleccion = false, individual = false }: { obra: Obra; orden?: number; seleccion?: boolean; individual?: boolean }) {
+  const tamanosImagen = individual
+    ? "(max-width: 600px) calc(100vw - 40px), (max-width: 1040px) 46vw, 38vw"
+    : seleccion
+      ? orden === 0
+        ? "(max-width: 600px) calc(100vw - 40px), (max-width: 1040px) 94vw, 30vw"
+        : "(max-width: 600px) calc(100vw - 40px), (max-width: 1040px) 46vw, 30vw"
+      : "(max-width: 600px) calc(100vw - 40px), (max-width: 1040px) 46vw, (max-width: 1599px) 30vw, (max-width: 2199px) 22vw, (max-width: 2999px) 18vw, 15vw";
+
   return (
     <Link
       href={rutaObra(obra)}
-      className={horizontal ? "tarjeta tarjeta--horizontal" : "tarjeta"}
+      className="tarjeta"
+      data-panoramica={obra.ajustePortada === "contain" || undefined}
       data-entrada
       style={{ "--orden": orden % 3 } as CSSProperties}
     >
@@ -140,13 +171,8 @@ function TarjetaObra({ obra, horizontal, orden = 0, seleccion }: { obra: Obra; h
           src={obra.imagen}
           alt={obra.alt}
           fill
-          sizes={horizontal
-            ? "(max-width: 600px) calc(100vw - 40px), (max-width: 860px) calc(47vw - 10px), (max-width: 1799px) 25vw, 30.34vw"
-            : seleccion
-              ? "(max-width: 666px) calc(100vw - 40px), (max-width: 860px) 94vw, (max-width: 1799px) 41vw, 30.34vw"
-              : "(max-width: 600px) calc(100vw - 40px), (max-width: 1040px) calc(47vw - 10px), (max-width: 1599px) calc((94vw - clamp(20px, 1.5vw, 56px) * 2) / 3), (max-width: 2199px) 22.375vw, (max-width: 2999px) 17.6vw, calc((94vw - clamp(20px, 1.5vw, 56px) * 5) / 6)"}
-          className="imagen-cubierta"
-          style={{ objectPosition: obra.encuadre ?? "center" }}
+          sizes={tamanosImagen}
+          className="imagen-obra"
         />
       </div>
       <div className="tarjeta-info">
@@ -163,26 +189,12 @@ function TarjetaObra({ obra, horizontal, orden = 0, seleccion }: { obra: Obra; h
 }
 
 export function CuadriculaObras({ lista, seleccion = false }: { lista: readonly Obra[]; seleccion?: boolean }) {
-  if (seleccion && lista.length === 3) {
-    const [principal, ...secundarias] = lista;
-    return (
-      <RevelarObras>
-        <div className="catalogo catalogo--completo">
-          <TarjetaObra obra={principal} seleccion />
-          <div className="catalogo-lateral">
-            {secundarias.map((obra, indice) => (
-              <TarjetaObra key={obra.slug} obra={obra} horizontal orden={indice + 1} />
-            ))}
-          </div>
-        </div>
-      </RevelarObras>
-    );
-  }
-
+  const individual = lista.length === 1;
+  const clase = seleccion ? "catalogo catalogo--seleccion" : individual ? "catalogo catalogo--individual" : "catalogo";
   return (
     <RevelarObras>
-      <div className="catalogo">
-        {lista.map((obra, indice) => <TarjetaObra key={obra.slug} obra={obra} orden={indice} />)}
+      <div className={clase}>
+        {lista.map((obra, indice) => <TarjetaObra key={obra.slug} obra={obra} orden={indice} seleccion={seleccion} individual={individual} />)}
       </div>
     </RevelarObras>
   );

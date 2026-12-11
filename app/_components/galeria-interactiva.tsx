@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { obras } from "../_data/catalogo";
+import { obras, rutaSerie, series } from "../_data/catalogo";
 import { CuadriculaObras } from "./portafolio";
 import { useMovimientoReducido } from "./movimiento";
 
@@ -32,9 +32,20 @@ export function GaleriaInteractiva() {
   }
   const visibles =
     filtro === "Todas" ? obras : obras.filter((obra) => obra.categoria === filtro);
+  const grupos = series
+    .map((serie) => ({ ...serie, obras: visibles.filter((obra) => obra.serie === serie.slug) }))
+    .filter((serie) => serie.obras.length > 0);
 
   return (
     <>
+      <nav className="indice-series" aria-label="Explorar por serie">
+        {grupos.map((serie) => (
+          <a href={rutaSerie(serie)} key={serie.slug}>
+            {serie.nombre}
+            <span className="leyenda">{serie.obras.length}</span>
+          </a>
+        ))}
+      </nav>
       <div className="galeria-barra">
         <div className="filtros" role="group" aria-label="Filtrar obras por categoría">
           {filtros.map((nombre) => (
@@ -55,7 +66,21 @@ export function GaleriaInteractiva() {
         </p>
       </div>
       <div id="obras-filtradas" className="galeria-resultados" data-cambiando={saliendo} aria-busy={saliendo}>
-        <CuadriculaObras key={filtro} lista={visibles} />
+        {grupos.map((serie) => (
+          <section
+            className="serie"
+            id={"serie-" + serie.slug}
+            key={serie.slug}
+            aria-labelledby={"titulo-" + serie.slug}
+            tabIndex={-1}
+          >
+            <div className="serie-encabezado">
+              <h2 id={"titulo-" + serie.slug}>{serie.nombre}</h2>
+              <p className="introduccion">{serie.descripcion}</p>
+            </div>
+            <CuadriculaObras key={filtro} lista={serie.obras} />
+          </section>
+        ))}
       </div>
     </>
   );

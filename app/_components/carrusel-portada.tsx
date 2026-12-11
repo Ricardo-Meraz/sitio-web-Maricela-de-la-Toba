@@ -113,24 +113,33 @@ export function CarruselPortada({ lista }: { lista: readonly Obra[] }) {
       </p>
       <div className="portada-imagen" id="diapositivas-portada">
         {lista.map((pieza, indice) => (
-          <div key={pieza.slug} className="portada-diapositiva" data-activa={indice === actual} aria-hidden={indice !== actual}>
+          <div key={pieza.slug} className="portada-diapositiva" data-activa={indice === actual} data-ajuste={pieza.ajustePortada ?? "cover"} aria-hidden={indice !== actual}>
             <Image
               src={pieza.imagen}
-              alt={pieza.alt}
+              alt=""
               fill
-              sizes="(max-width: 600px) calc(100vw - 40px), (max-width: 666px) calc(72vw - 28.8px), 67.68vw"
-              preload={indice === 0}
-              className="imagen-cubierta"
-              style={{ objectPosition: pieza.encuadrePortada ?? pieza.encuadre ?? "center", objectFit: pieza.ajustePortada ?? "cover" }}
+              sizes="100vw"
+              className="portada-ambiente"
             />
+            <div className="portada-lienzo">
+              <Image
+                src={pieza.imagen}
+                alt={pieza.alt}
+                fill
+                sizes="(max-width: 860px) 100vw, 72vw"
+                preload={indice === 0}
+                className="portada-obra"
+                style={{ objectPosition: pieza.encuadrePortada ?? pieza.encuadre ?? "center", objectFit: pieza.ajustePortada ?? "cover" }}
+              />
+            </div>
           </div>
         ))}
       </div>
-      <div className="portada-degradado" aria-hidden="true" />
+      <div className="portada-veladura" aria-hidden="true" />
       <div className="portada-texto">
-        <p className="versales">Pintora y poeta</p>
-        <h1>Maricela<br />de la Toba</h1>
-        <p className="introduccion">Pintura figurativa, abstracción y litografía<br className="salto-portada" /> desde Monterrey.</p>
+        <p className="versales">Pintora y poeta · Monterrey</p>
+        <h1>Maricela <span>de la Toba</span></h1>
+        <p className="introduccion">Entre la pintura y la poesía, una mirada propia.</p>
         <EnlaceAccion href="/galeria" apariencia="principal" flecha="derecha-tinta">Explorar galería</EnlaceAccion>
       </div>
       <div className="portada-inferior">
@@ -154,7 +163,9 @@ export function CarruselPortada({ lista }: { lista: readonly Obra[] }) {
           <div className="carrusel-indicadores" role="group" aria-label="Elegir obra destacada">
             {lista.map((pieza, indice) => (
               <button type="button" key={pieza.slug} onClick={() => ir(indice)} aria-label={`Mostrar ${pieza.titulo}`}
-                aria-current={indice === actual ? "true" : undefined} aria-controls="diapositivas-portada" className="carrusel-indicador"><span /></button>
+                aria-current={indice === actual ? "true" : undefined} aria-controls="diapositivas-portada" className="carrusel-indicador">
+                <Image src={pieza.imagen} alt="" fill sizes="(min-width: 2200px) 80px, 56px" />
+              </button>
             ))}
           </div>
         </div>
@@ -162,6 +173,7 @@ export function CarruselPortada({ lista }: { lista: readonly Obra[] }) {
           <Link className="portada-ficha" href={rutaObra(obra)} aria-label={`Ver ficha de ${obra.titulo}`}>
             <span key={obra.slug} className="portada-ficha-texto">
               <span className="solo-lectores">Obra {actual + 1} de {lista.length}. </span>
+              <span className="versales">Obra destacada</span>
               <strong>{obra.titulo}</strong>
               <span className="leyenda">{obra.pie}</span>
             </span>

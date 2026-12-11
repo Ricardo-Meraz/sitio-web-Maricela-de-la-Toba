@@ -1,9 +1,30 @@
 export type Categoria = "Figurativa" | "Abstracta";
 
+// El orden de este arreglo define el recorrido de la galería.
+// Añadir aquí las series confirmadas antes de «Otras obras» y actualizar
+// el campo `serie` de cada obra cuando Maricela comparta su lista.
+export const series = [
+  {
+    slug: "luna-sol-dualidad",
+    nombre: "Luna, Sol. Dualidad",
+    descripcion: "Un encuentro entre el mar, los peces y la luz de la luna.",
+  },
+  {
+    slug: "otras-obras",
+    nombre: "Otras obras",
+    descripcion: "Otros recorridos por la pintura figurativa y abstracta.",
+  },
+] as const;
+
+export type Serie = (typeof series)[number];
+export type SlugSerie = Serie["slug"];
+
 export interface Obra {
   slug: string;
   titulo: string;
   categoria: Categoria;
+  // «otras-obras» es la agrupación provisional para las piezas sin serie confirmada.
+  serie: SlugSerie;
   pie: string;
   imagen: string;
   alt: string;
@@ -23,6 +44,7 @@ export const obras: readonly Obra[] = [
     slug: "mi-geografia",
     titulo: "Mi geografía",
     categoria: "Figurativa",
+    serie: "luna-sol-dualidad",
     pie: "Técnica mixta · 2016",
     imagen: "/obras/mi-geografia.webp",
     encuadrePortada: "center 35%",
@@ -35,7 +57,6 @@ export const obras: readonly Obra[] = [
       { etiqueta: "Técnica", valor: "Óleo, acrílico y acuarela sobre tela" },
       { etiqueta: "Medidas", valor: "134.5 × 134.5 × 7.5 cm" },
       { etiqueta: "Año", valor: "2016" },
-      { etiqueta: "Serie", valor: "Luna, Sol. Dualidad" },
     ],
   },
   {
@@ -43,6 +64,7 @@ export const obras: readonly Obra[] = [
     titulo: "Figura y balanza",
     tituloDescriptivo: true,
     categoria: "Figurativa",
+    serie: "otras-obras",
     pie: "Pintura figurativa",
     imagen: "/obras/figura-y-balanza.webp",
     encuadrePortada: "center 40%",
@@ -62,6 +84,7 @@ export const obras: readonly Obra[] = [
     titulo: "Díptico geométrico",
     tituloDescriptivo: true,
     categoria: "Abstracta",
+    serie: "otras-obras",
     pie: "Pintura abstracta",
     imagen: "/obras/diptico-geometrico.webp",
     alt: "Dos cuadros geométricos con líneas y bloques de tonos tierra",
@@ -80,6 +103,7 @@ export const obras: readonly Obra[] = [
     titulo: "Pavo real",
     tituloDescriptivo: true,
     categoria: "Figurativa",
+    serie: "otras-obras",
     pie: "Título original no documentado",
     imagen: "/obras/pavo-real.webp",
     encuadre: "center 38%",
@@ -98,6 +122,7 @@ export const obras: readonly Obra[] = [
     titulo: "Peces koi",
     tituloDescriptivo: true,
     categoria: "Figurativa",
+    serie: "otras-obras",
     pie: "Título original no documentado",
     imagen: "/obras/peces-koi.webp",
     encuadrePortada: "center 45%",
@@ -114,6 +139,7 @@ export const obras: readonly Obra[] = [
     slug: "composicion-cuadrados-rojos",
     titulo: "Abstract Composition in Red Squares",
     categoria: "Abstracta",
+    serie: "otras-obras",
     pie: "Óleo sobre tela · 2007",
     imagen: "/obras/composicion-cuadrados-rojos.webp",
     ajustePortada: "contain",
@@ -132,6 +158,7 @@ export const obras: readonly Obra[] = [
     slug: "periodico-intervenido",
     titulo: "Sin título (Periódico intervenido)",
     categoria: "Figurativa",
+    serie: "otras-obras",
     pie: "Intervención sobre papel · 2016",
     imagen: "/obras/periodico-intervenido.webp",
     alt: "Pez de tonos dorados pintado sobre una portada del periódico Milenio",
@@ -149,6 +176,7 @@ export const obras: readonly Obra[] = [
     slug: "oda-al-mar",
     titulo: "Oda al Mar",
     categoria: "Figurativa",
+    serie: "otras-obras",
     pie: "Técnica mixta",
     imagen: "/obras/oda-al-mar.webp",
     alt: "Pintura de gran formato con formas marinas y olas azules, instalada en un pasillo",
@@ -166,6 +194,7 @@ export const obras: readonly Obra[] = [
     slug: "solo-en-africa",
     titulo: "Solo en África",
     categoria: "Figurativa",
+    serie: "otras-obras",
     pie: "Técnica mixta",
     imagen: "/obras/solo-en-africa.webp",
     alt: "Dos pinturas de elefantes sobre fondos dorados instaladas en un comedor",
@@ -184,6 +213,7 @@ export const obras: readonly Obra[] = [
     titulo: "Figuras con aves (conjunto)",
     tituloDescriptivo: true,
     categoria: "Figurativa",
+    serie: "otras-obras",
     pie: "Vista de instalación · dos pinturas",
     imagen: "/obras/figuras-con-aves.webp",
     alt: "Dos figuras femeninas rodeadas de aves, en cuadros instalados sobre un sofá",
@@ -201,6 +231,7 @@ export const obras: readonly Obra[] = [
     titulo: "Payasos (conjunto)",
     tituloDescriptivo: true,
     categoria: "Figurativa",
+    serie: "otras-obras",
     pie: "Vista de instalación · cuatro pinturas",
     imagen: "/obras/payasos.webp",
     alt: "Cuatro pinturas verticales de payasos de ropa colorida sobre una pared azul",
@@ -218,6 +249,7 @@ export const obras: readonly Obra[] = [
     titulo: "Figuras con peces (conjunto)",
     tituloDescriptivo: true,
     categoria: "Figurativa",
+    serie: "otras-obras",
     pie: "Vista de instalación · dos pinturas",
     imagen: "/obras/figuras-con-peces.webp",
     alt: "Dos pinturas con figuras femeninas y peces dorados en una sala",
@@ -237,10 +269,12 @@ const seleccionPortada = ["mi-geografia", "pavo-real", "composicion-cuadrados-ro
 export const obrasDestacadas = seleccionPortada.map((slug) => obras.find((obra) => obra.slug === slug)!);
 
 export const retrato = {
-  imagen: "/obras/maricela-de-la-toba.webp",
-  alt: "Retrato en blanco y negro de Maricela de la Toba",
-  credito: "Colección Milenio Arte",
-  fuente: "https://www.coleccionmilenioarte.com/artistas/maricela-de-la-toba",
+  imagen: "/obras/maricela-con-pinceles.jpg",
+  ancho: 1254,
+  alto: 1254,
+  alt: "Maricela de la Toba sosteniendo pinceles frente a una obra de patrones geométricos",
+  credito: "Maricela de la Toba · Facebook",
+  fuente: "https://www.facebook.com/photo/?fbid=204060441721660&set=a.204060418388329",
 };
 
 export const cita = "«La pintura es una prolongación de la poesía»";
@@ -258,4 +292,12 @@ export const contacto = enlaceWhatsapp(
 
 export function rutaObra(obra: Obra) {
   return "/galeria/" + obra.slug;
+}
+
+export function serieDeObra(obra: Obra): Serie {
+  return series.find((serie) => serie.slug === obra.serie)!;
+}
+
+export function rutaSerie(serie: Serie) {
+  return "/galeria#serie-" + serie.slug;
 }

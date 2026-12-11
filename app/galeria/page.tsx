@@ -11,7 +11,7 @@ export default function Galeria() {
       <main id="contenido-galeria" className="pagina contenedor galeria" tabIndex={-1}>
         <div className="galeria-encabezado">
           <h1>Galería</h1>
-          <p className="introduccion">Pintura figurativa y abstracta<br />de Maricela de la Toba.</p>
+          <p className="introduccion">Un recorrido por las series y la obra de Maricela de la Toba.</p>
         </div>
         <GaleriaInteractiva />
       </main>

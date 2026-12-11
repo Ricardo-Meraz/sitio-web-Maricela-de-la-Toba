@@ -9,7 +9,7 @@ import {
   Icono,
   PieDePagina,
 } from "../../_components/portafolio";
-import { enlaceWhatsapp, obras } from "../../_data/catalogo";
+import { enlaceWhatsapp, obras, rutaSerie, serieDeObra } from "../../_data/catalogo";
 
 export function generateStaticParams() {
   return obras.map(({ slug }) => ({ slug }));
@@ -51,6 +51,7 @@ export default function FichaObra({ params }: PageProps<"/galeria/[slug]">) {
 
 async function ContenidoObra({ params }: Pick<PageProps<"/galeria/[slug]">, "params">) {
   const obra = buscarObra((await params).slug);
+  const serie = serieDeObra(obra);
   const consulta = enlaceWhatsapp(
     "Hola, Maricela. Me gustaría recibir información sobre la obra «" + obra.titulo + "».",
   );
@@ -64,7 +65,7 @@ async function ContenidoObra({ params }: Pick<PageProps<"/galeria/[slug]">, "par
             src={obra.imagen}
             alt={obra.alt}
             fill
-            sizes="(max-width: 666px) calc(100vw - 40px), (max-width: 860px) 94vw, 54vw"
+            sizes="(max-width: 860px) calc(100vw - 40px), 53vw"
             preload
           />
         </div>
@@ -81,6 +82,11 @@ async function ContenidoObra({ params }: Pick<PageProps<"/galeria/[slug]">, "par
           <h1>{obra.titulo}</h1>
         </div>
         <p className="introduccion">{obra.descripcion}</p>
+        {/* La navegación nativa restablece los filtros antes de saltar a la serie. */}
+        <a className="enlace-serie" href={rutaSerie(serie)}>
+          <span className="versales">{obra.serie === "otras-obras" ? "En la galería" : "Serie"}</span>
+          <span>{serie.nombre}<Icono flecha="derecha-tinta" /></span>
+        </a>
         {obra.tituloDescriptivo ? <p className="nota-obra leyenda">Nombre descriptivo para identificar la imagen. El título original no está documentado en la fuente.</p> : null}
         <dl className="datos-obra">
           {obra.datos.map(({ etiqueta, valor }) => (
