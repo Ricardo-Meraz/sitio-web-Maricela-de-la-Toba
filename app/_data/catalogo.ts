@@ -16,15 +16,14 @@ export const series = [
   },
 ] as const;
 
-export type Serie = (typeof series)[number];
-export type SlugSerie = Serie["slug"];
+export type Serie = { slug: string; nombre: string; descripcion: string };
 
 export interface Obra {
   slug: string;
   titulo: string;
   categoria: Categoria;
   // «otras-obras» es la agrupación provisional para las piezas sin serie confirmada.
-  serie: SlugSerie;
+  serie: string;
   pie: string;
   imagen: string;
   alt: string;
@@ -292,10 +291,6 @@ export const contacto = enlaceWhatsapp(
 
 export function rutaObra(obra: Obra) {
   return "/galeria/" + obra.slug;
-}
-
-export function serieDeObra(obra: Obra): Serie {
-  return series.find((serie) => serie.slug === obra.serie)!;
 }
 
 export function rutaSerie(serie: Serie) {

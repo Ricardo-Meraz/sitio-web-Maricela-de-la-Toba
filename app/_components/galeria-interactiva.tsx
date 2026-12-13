@@ -1,14 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { obras, rutaSerie, series } from "../_data/catalogo";
+import { rutaSerie, type Obra, type Serie } from "../_data/catalogo";
 import { CuadriculaObras } from "./portafolio";
 import { useMovimientoReducido } from "./movimiento";
 
 const filtros = ["Todas", "Figurativa", "Abstracta"] as const;
 type Filtro = (typeof filtros)[number];
 
-export function GaleriaInteractiva() {
+export function GaleriaInteractiva({ obras, series }: { obras: readonly Obra[]; series: readonly Serie[] }) {
   const [filtro, setFiltro] = useState<Filtro>("Todas");
   const [solicitado, setSolicitado] = useState<Filtro>("Todas");
   const [saliendo, setSaliendo] = useState(false);
@@ -66,6 +66,7 @@ export function GaleriaInteractiva() {
         </p>
       </div>
       <div id="obras-filtradas" className="galeria-resultados" data-cambiando={saliendo} aria-busy={saliendo}>
+        {grupos.length === 0 && <p className="introduccion">No hay obras para mostrar.</p>}
         {grupos.map((serie) => (
           <section
             className="serie"
@@ -76,7 +77,7 @@ export function GaleriaInteractiva() {
           >
             <div className="serie-encabezado">
               <h2 id={"titulo-" + serie.slug}>{serie.nombre}</h2>
-              <p className="introduccion">{serie.descripcion}</p>
+              {serie.descripcion && <p className="introduccion">{serie.descripcion}</p>}
             </div>
             <CuadriculaObras key={filtro} lista={serie.obras} />
           </section>

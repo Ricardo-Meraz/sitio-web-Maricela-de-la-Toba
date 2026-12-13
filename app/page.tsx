@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import { leerCatalogoPublico } from "@/lib/catalogo/publico";
 import { CarruselPortada } from "./_components/carrusel-portada";
 import {
   CuadriculaObras,
@@ -6,14 +8,32 @@ import {
   PieDePagina,
   RetratoArtista,
 } from "./_components/portafolio";
-import { cita, obrasDestacadas } from "./_data/catalogo";
+import { cita } from "./_data/catalogo";
 
-export default function Inicio() {
+function PortadaSencilla() {
   return (
-    <div className="sitio">
-      <Encabezado activa="inicio" />
-      <main id="contenido-inicio" className="pagina" tabIndex={-1}>
-        <CarruselPortada lista={obrasDestacadas} />
+    <section className="portada">
+      <div className="portada-texto">
+        <p className="versales">Pintora y poeta · Monterrey</p>
+        <h1>Maricela <span>de la Toba</span></h1>
+        <p className="introduccion">Entre la pintura y la poesía, una mirada propia.</p>
+        <EnlaceAccion href="/galeria" apariencia="principal" flecha="derecha-tinta">Explorar galería</EnlaceAccion>
+      </div>
+    </section>
+  );
+}
+
+async function SeleccionPublicada() {
+  const catalogo = await leerCatalogoPublico();
+  const destacadas = catalogo?.destacadas ?? [];
+  const seleccion = (destacadas.length ? destacadas : catalogo?.obras ?? []).slice(0, 3);
+
+  return (
+    <>
+      {destacadas.length > 0 ? (
+        <CarruselPortada key={destacadas.map((obra) => obra.slug).join("/")} lista={destacadas} />
+      ) : <PortadaSencilla />}
+      {seleccion.length > 0 && (
         <section className="contenedor destacadas" aria-labelledby="destacadas">
           <div className="destacadas-encabezado">
             <div>
@@ -22,8 +42,21 @@ export default function Inicio() {
             </div>
             <EnlaceAccion href="/galeria" flecha="diagonal-marfil">Ver galería</EnlaceAccion>
           </div>
-          <CuadriculaObras lista={obrasDestacadas.slice(0, 3)} seleccion />
+          <CuadriculaObras lista={seleccion} seleccion />
         </section>
+      )}
+    </>
+  );
+}
+
+export default function Inicio() {
+  return (
+    <div className="sitio">
+      <Encabezado activa="inicio" />
+      <main id="contenido-inicio" className="pagina" tabIndex={-1}>
+        <Suspense fallback={<PortadaSencilla />}>
+          <SeleccionPublicada />
+        </Suspense>
         <section className="contenedor presentacion" aria-labelledby="presentacion-artista">
           <div className="presentacion-contenido">
             <RetratoArtista />

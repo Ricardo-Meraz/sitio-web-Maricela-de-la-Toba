@@ -171,6 +171,7 @@ function TarjetaObra({ obra, orden = 0, seleccion = false, individual = false }:
           src={obra.imagen}
           alt={obra.alt}
           fill
+          unoptimized={obra.imagen.startsWith("/media/obras/")}
           sizes={tamanosImagen}
           className="imagen-obra"
         />

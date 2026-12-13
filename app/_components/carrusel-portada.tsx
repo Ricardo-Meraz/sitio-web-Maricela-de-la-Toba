@@ -16,7 +16,8 @@ export function CarruselPortada({ lista }: { lista: readonly Obra[] }) {
   const region = useRef<HTMLElement>(null);
   const toque = useRef<{ x: number; y: number } | null>(null);
   const obra = lista[actual];
-  const reproduciendo = !pausado && !reducido;
+  const varias = lista.length > 1;
+  const reproduciendo = varias && !pausado && !reducido;
 
   useEffect(() => {
     if (!reproduciendo || enFoco || sobre) return;
@@ -44,6 +45,7 @@ export function CarruselPortada({ lista }: { lista: readonly Obra[] }) {
   }, [reproduciendo, enFoco, sobre, lista.length, actual]);
 
   function ir(indice: number) {
+    if (!varias) return;
     setActual((indice + lista.length) % lista.length);
     setPausado(true);
   }
@@ -59,7 +61,7 @@ export function CarruselPortada({ lista }: { lista: readonly Obra[] }) {
   }
 
   function teclado(evento: KeyboardEvent<HTMLElement>) {
-    if (evento.altKey || evento.ctrlKey || evento.metaKey) return;
+    if (!varias || evento.altKey || evento.ctrlKey || evento.metaKey) return;
     switch (evento.key) {
       case "ArrowRight": ir(actual + 1); break;
       case "ArrowLeft": ir(actual - 1); break;
@@ -89,8 +91,8 @@ export function CarruselPortada({ lista }: { lista: readonly Obra[] }) {
       className="portada"
       aria-label="Obras destacadas de Maricela de la Toba"
       aria-roledescription="carrusel"
-      aria-describedby="ayuda-carrusel"
-      tabIndex={0}
+      aria-describedby={varias ? "ayuda-carrusel" : undefined}
+      tabIndex={varias ? 0 : undefined}
       data-pausado={!reproduciendo || enFoco || sobre}
       onKeyDown={teclado}
       onMouseEnter={() => setSobre(true)}
@@ -106,11 +108,11 @@ export function CarruselPortada({ lista }: { lista: readonly Obra[] }) {
       onTouchEnd={deslizar}
       onTouchCancel={() => { toque.current = null; }}
     >
-      <p id="ayuda-carrusel" className="solo-lectores">
+      {varias && <p id="ayuda-carrusel" className="solo-lectores">
         Usa las flechas izquierda y derecha para cambiar de obra, Inicio y Fin para ir a los extremos,
         o desliza en móvil. Espacio pausa o reanuda cuando el carrusel tiene el foco.
         {reducido ? " La reproducción automática está desactivada por tu preferencia de movimiento reducido." : ""}
-      </p>
+      </p>}
       <div className="portada-imagen" id="diapositivas-portada">
         {lista.map((pieza, indice) => (
           <div key={pieza.slug} className="portada-diapositiva" data-activa={indice === actual} data-ajuste={pieza.ajustePortada ?? "cover"} aria-hidden={indice !== actual}>
@@ -118,7 +120,9 @@ export function CarruselPortada({ lista }: { lista: readonly Obra[] }) {
               src={pieza.imagen}
               alt=""
               fill
+              unoptimized={pieza.imagen.startsWith("/media/obras/")}
               sizes="100vw"
+              loading={indice === 0 ? "eager" : "lazy"}
               className="portada-ambiente"
             />
             <div className="portada-lienzo">
@@ -126,8 +130,9 @@ export function CarruselPortada({ lista }: { lista: readonly Obra[] }) {
                 src={pieza.imagen}
                 alt={pieza.alt}
                 fill
+                unoptimized={pieza.imagen.startsWith("/media/obras/")}
                 sizes="(max-width: 860px) 100vw, 72vw"
-                preload={indice === 0}
+                loading={indice === 0 ? "eager" : "lazy"}
                 className="portada-obra"
                 style={{ objectPosition: pieza.encuadrePortada ?? pieza.encuadre ?? "center", objectFit: pieza.ajustePortada ?? "cover" }}
               />
@@ -143,7 +148,7 @@ export function CarruselPortada({ lista }: { lista: readonly Obra[] }) {
         <EnlaceAccion href="/galeria" apariencia="principal" flecha="derecha-tinta">Explorar galería</EnlaceAccion>
       </div>
       <div className="portada-inferior">
-        <div className="carrusel-controles" role="group" aria-label="Controles del carrusel">
+        {varias ? <div className="carrusel-controles" role="group" aria-label="Controles del carrusel">
           <div className="carrusel-botones">
             <button type="button" className="carrusel-boton" onClick={() => ir(actual - 1)} aria-label="Obra anterior" aria-controls="diapositivas-portada">
               <Icono flecha="izquierda-marfil" />
@@ -164,11 +169,11 @@ export function CarruselPortada({ lista }: { lista: readonly Obra[] }) {
             {lista.map((pieza, indice) => (
               <button type="button" key={pieza.slug} onClick={() => ir(indice)} aria-label={`Mostrar ${pieza.titulo}`}
                 aria-current={indice === actual ? "true" : undefined} aria-controls="diapositivas-portada" className="carrusel-indicador">
-                <Image src={pieza.imagen} alt="" fill sizes="(min-width: 2200px) 80px, 56px" />
+                <Image src={pieza.imagen} alt="" fill unoptimized={pieza.imagen.startsWith("/media/obras/")} sizes="(min-width: 2200px) 80px, 56px" />
               </button>
             ))}
           </div>
-        </div>
+        </div> : <div aria-hidden="true" />}
         <div className="portada-anuncio" aria-live={reproduciendo ? "off" : "polite"} aria-atomic="true">
           <Link className="portada-ficha" href={rutaObra(obra)} aria-label={`Ver ficha de ${obra.titulo}`}>
             <span key={obra.slug} className="portada-ficha-texto">

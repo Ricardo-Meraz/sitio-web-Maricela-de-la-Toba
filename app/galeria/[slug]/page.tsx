@@ -3,27 +3,23 @@ import { Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { leerCatalogoPublico } from "@/lib/catalogo/publico";
 import {
   Encabezado,
   EnlaceAccion,
   Icono,
   PieDePagina,
 } from "../../_components/portafolio";
-import { enlaceWhatsapp, obras, rutaSerie, serieDeObra } from "../../_data/catalogo";
+import { enlaceWhatsapp, obras, rutaSerie } from "../../_data/catalogo";
 
 export function generateStaticParams() {
   return obras.map(({ slug }) => ({ slug }));
 }
 
-function buscarObra(slug: string) {
-  const obra = obras.find((pieza) => pieza.slug === slug);
-  if (!obra) notFound();
-  return obra;
-}
-
 export async function generateMetadata({ params }: PageProps<"/galeria/[slug]">): Promise<Metadata> {
-  const obra = buscarObra((await params).slug);
-  return { title: obra.titulo, description: obra.descripcion };
+  const [{ slug }, catalogo] = await Promise.all([params, leerCatalogoPublico()]);
+  const obra = catalogo?.obras.find((pieza) => pieza.slug === slug);
+  return obra ? { title: obra.titulo, description: obra.descripcion } : { title: "Obra" };
 }
 
 export default function FichaObra({ params }: PageProps<"/galeria/[slug]">) {
@@ -50,8 +46,12 @@ export default function FichaObra({ params }: PageProps<"/galeria/[slug]">) {
 }
 
 async function ContenidoObra({ params }: Pick<PageProps<"/galeria/[slug]">, "params">) {
-  const obra = buscarObra((await params).slug);
-  const serie = serieDeObra(obra);
+  const [{ slug }, catalogo] = await Promise.all([params, leerCatalogoPublico()]);
+  if (!catalogo) return <p role="status" className="introduccion">Vuelve a cargar la página en unos momentos para consultar la obra.</p>;
+  const obra = catalogo.obras.find((pieza) => pieza.slug === slug);
+  if (!obra) notFound();
+  const serie = catalogo.series.find((grupo) => grupo.slug === obra.serie);
+  const fuente = /^https?:\/\//i.test(obra.fuente) ? obra.fuente : undefined;
   const consulta = enlaceWhatsapp(
     "Hola, Maricela. Me gustaría recibir información sobre la obra «" + obra.titulo + "».",
   );
@@ -65,40 +65,40 @@ async function ContenidoObra({ params }: Pick<PageProps<"/galeria/[slug]">, "par
             src={obra.imagen}
             alt={obra.alt}
             fill
+            unoptimized={obra.imagen.startsWith("/media/obras/")}
             sizes="(max-width: 860px) calc(100vw - 40px), 53vw"
+            style={{ objectPosition: obra.encuadre }}
             preload
           />
         </div>
-        <figcaption className="leyenda">
-          <a href={obra.fuente} target="_blank" rel="noopener noreferrer">
-            Imagen · {obra.credito}
-          </a>
+        {(fuente || obra.credito || obra.notaImagen) && <figcaption className="leyenda">
+          {fuente ? <a href={fuente} target="_blank" rel="noopener noreferrer">{obra.credito || "Fuente de la imagen"}</a> : obra.credito}
           {obra.notaImagen ? <p className="nota-imagen">{obra.notaImagen}</p> : null}
-        </figcaption>
+        </figcaption>}
       </figure>
       <div className="ficha-texto">
         <div className="ficha-titulo">
           <p className="versales">Pintura {obra.categoria.toLowerCase()}</p>
           <h1>{obra.titulo}</h1>
         </div>
-        <p className="introduccion">{obra.descripcion}</p>
+        {obra.descripcion && <p className="introduccion">{obra.descripcion}</p>}
         {/* La navegación nativa restablece los filtros antes de saltar a la serie. */}
-        <a className="enlace-serie" href={rutaSerie(serie)}>
+        {serie && <a className="enlace-serie" href={rutaSerie(serie)}>
           <span className="versales">{obra.serie === "otras-obras" ? "En la galería" : "Serie"}</span>
           <span>{serie.nombre}<Icono flecha="derecha-tinta" /></span>
-        </a>
+        </a>}
         {obra.tituloDescriptivo ? <p className="nota-obra leyenda">Nombre descriptivo para identificar la imagen. El título original no está documentado en la fuente.</p> : null}
         <dl className="datos-obra">
-          {obra.datos.map(({ etiqueta, valor }) => (
-            <div className="dato-obra" key={etiqueta}>
+          {obra.datos.map(({ etiqueta, valor }, indice) => (
+            <div className="dato-obra" key={`${etiqueta}-${indice}`}>
               <dt>{etiqueta}</dt>
               <dd>{valor}</dd>
             </div>
           ))}
         </dl>
-        <a className="fuente-obra" href={obra.fuente} target="_blank" rel="noopener noreferrer">
-          Consultar fuente · {obra.credito}<Icono flecha="diagonal-marfil" />
-        </a>
+        {fuente && <a className="fuente-obra" href={fuente} target="_blank" rel="noopener noreferrer">
+          Consultar fuente<Icono flecha="diagonal-marfil" />
+        </a>}
         <EnlaceAccion href={consulta} externo apariencia="principal" flecha="diagonal-tinta">
           Consultar por WhatsApp
         </EnlaceAccion>
