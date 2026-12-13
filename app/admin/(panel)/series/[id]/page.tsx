@@ -19,6 +19,7 @@ export default async function SerieAdmin({ params }: PageProps<"/admin/series/[i
       <CabeceraAdmin titulo={serie ? "Editar serie" : "Nueva serie"} volver={{ href: "/admin/series", texto: "Series" }} />
       <FormularioAdmin accion={guardarSerie} texto="Guardar serie" cancelar="/admin/series">
         <div className={estilos.tarjetaEditor}>
+          <h2>Datos de la serie</h2>
           {serie && <><input type="hidden" name="id" value={serie.id} /><input type="hidden" name="revision" value={serie.revision} /></>}
           <Campo etiqueta="Nombre" hijos={<input name="nombre" defaultValue={serie?.nombre} maxLength={180} required />} />
           {!serie && <Campo etiqueta="Nombre en la URL" detalle="Se genera a partir del nombre de la serie si dejas el campo vacío." hijos={<input name="slug" maxLength={180} />} />}

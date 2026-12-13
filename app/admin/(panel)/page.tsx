@@ -20,7 +20,7 @@ export default async function Admin({ searchParams }: PageProps<"/admin">) {
 
   return (
     <>
-      <CabeceraAdmin titulo="Administración" descripcion="Gestiona la galería y la portada del sitio de Maricela."
+      <CabeceraAdmin titulo="Tu colección" descripcion="Gestiona las obras, las series y el recorrido de la portada."
         acciones={<Link className={estilos.botonPrincipal} href="/admin/obras/nueva">Nueva obra <span aria-hidden="true">+</span></Link>} />
       {error === "salida" && <p className={estilos.errorForm} role="alert">Vuelve a intentar cerrar la sesión.</p>}
       <div className={estilos.indicadores}>
@@ -32,12 +32,18 @@ export default async function Admin({ searchParams }: PageProps<"/admin">) {
           </Link>
         ))}
       </div>
-      <section className={estilos.resumenPortada} aria-labelledby="portada-admin">
+      <section className={estilos.resumenPortada} data-vacio={!destacada} aria-labelledby="portada-admin">
         {destacada && <MiniaturaObra obra={destacada} grande />}
         <div className={estilos.resumenTexto}>
-          <h2 id="portada-admin">Primera obra en portada</h2>
-          {destacada ? <p>{destacada.titulo}</p> : <p>Elige las obras que se mostrarán al abrir el sitio.</p>}
-          <Link className={estilos.boton} href="/admin/carrusel">Editar carrusel <span aria-hidden="true">→</span></Link>
+          <p className={estilos.ceja}>La primera mirada · Portada</p>
+          <h2 id="portada-admin">{destacada?.titulo ?? "Prepara la portada"}</h2>
+          {destacada ? (
+            <>
+              <p>{seriesPorId.get(destacada.serie_id ?? "")?.nombre ?? "Sin serie"}{destacada.pie ? " · " + destacada.pie : ""}</p>
+              {destacada.descripcion && <p className={estilos.resumenDescripcion}>{destacada.descripcion}</p>}
+            </>
+          ) : <p>Elige las obras que se mostrarán al abrir el sitio y define su recorrido.</p>}
+          <Link className={estilos.botonPrincipal} href="/admin/carrusel">Editar carrusel <span aria-hidden="true">→</span></Link>
         </div>
       </section>
     </>

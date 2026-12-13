@@ -27,7 +27,7 @@ export default async function ObraAdmin({ params }: PageProps<"/admin/obras/[id]
         {obra && <><input type="hidden" name="id" value={obra.id} /><input type="hidden" name="revision" value={obra.revision} /></>}
         <div className={estilos.distribucionEditor}>
           <section className={estilos.tarjetaEditor} aria-labelledby="ficha-obra">
-            <h2 id="ficha-obra">Ficha de la obra</h2>
+            <h2 id="ficha-obra"><span className={estilos.numeroSeccion} aria-hidden="true">01</span> Ficha de la obra</h2>
             <Campo etiqueta="Título" hijos={<input name="titulo" defaultValue={obra?.titulo} maxLength={180} required />} />
             <div className={estilos.dosCampos}>
               <Campo etiqueta="Categoría" hijos={
@@ -64,7 +64,7 @@ export default async function ObraAdmin({ params }: PageProps<"/admin/obras/[id]
           </section>
           <div className={estilos.columnaEditor}>
             <section className={estilos.tarjetaEditor} aria-labelledby="imagen-obra">
-              <h2 id="imagen-obra">Imagen</h2>
+              <h2 id="imagen-obra"><span className={estilos.numeroSeccion} aria-hidden="true">02</span> Imagen</h2>
               <ArchivoObra imagen={obra ? rutaImagen(obra) : undefined} />
               <Campo etiqueta="Texto alternativo" detalle="Describe brevemente lo que se ve en la imagen." hijos={<input name="alt" defaultValue={obra?.alt} maxLength={300} />} />
               <details className={estilos.detalles}>
@@ -81,7 +81,7 @@ export default async function ObraAdmin({ params }: PageProps<"/admin/obras/[id]
               </details>
             </section>
             <section className={estilos.tarjetaEditor} aria-labelledby="publicar-obra">
-              <h2 id="publicar-obra">Publicación</h2>
+              <h2 id="publicar-obra"><span className={estilos.numeroSeccion} aria-hidden="true">03</span> Publicación</h2>
               <Campo etiqueta="Estado" detalle="La serie también debe estar publicada para mostrar esta obra." hijos={
                 <select name="publicada" defaultValue={String(obra?.publicada ?? false)}>
                   <option value="false">Borrador</option><option value="true">Publicada</option>

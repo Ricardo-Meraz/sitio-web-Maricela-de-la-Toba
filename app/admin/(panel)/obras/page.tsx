@@ -29,6 +29,7 @@ export default async function ObrasAdmin({ searchParams }: PageProps<"/admin/obr
           <button type="submit" className={estilos.boton}>Buscar</button>
           {busqueda && <Link href="/admin/obras" className={estilos.volver}>Quitar búsqueda</Link>}
         </form>
+        <div className={estilos.listaCabecera} aria-hidden="true"><span>Obra · {filas.length}</span><span>Serie</span><span>Estado</span><span>Ficha</span></div>
         {filas.length === 0 ? (
           <p className={estilos.vacio}>{busqueda ? "No encontramos obras con ese título." : "Agrega la primera obra de la galería."}</p>
         ) : (

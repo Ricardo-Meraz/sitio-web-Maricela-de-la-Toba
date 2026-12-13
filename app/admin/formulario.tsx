@@ -32,14 +32,17 @@ export function FormularioAdmin({ accion, texto, cancelar, children }: {
   }
 
   return (
-    <form onSubmit={enviar} className={estilos.editor}>
+    <form onSubmit={enviar} className={estilos.editor} aria-busy={pendiente}>
       <fieldset disabled={pendiente} className={estilos.campos}>
         {children}
       </fieldset>
       {error && <p role="alert" className={estilos.errorForm}>{error}</p>}
       <div className={estilos.pieFormulario}>
-        <button type="submit" disabled={pendiente} className={estilos.botonPrincipal}>{pendiente ? "Guardando…" : texto}</button>
-        {cancelar && <Link href={cancelar} className={estilos.boton}>Cancelar</Link>}
+        <p role="status">{pendiente ? "Guardando los cambios…" : "Los cambios se aplican al guardar."}</p>
+        <div className={estilos.acciones}>
+          <button type="submit" disabled={pendiente} className={estilos.botonPrincipal}>{pendiente && <span className={estilos.girando} aria-hidden="true" />}{pendiente ? "Guardando…" : texto}</button>
+          {cancelar && <Link href={cancelar} className={estilos.boton}>Cancelar</Link>}
+        </div>
       </div>
     </form>
   );
@@ -53,12 +56,15 @@ export function ArchivoObra({ imagen }: { imagen?: string }) {
 
   return (
     <div className={estilos.carga}>
-      {src && (
+      {src ? (
         <div className={estilos.previa}>
           <Image src={src} alt={previa ? "Vista previa de la imagen" : "Imagen actual de la obra"} fill sizes="400px"
             unoptimized={Boolean(previa) || IMAGEN_ADMINISTRADA.test(src)} />
         </div>
-      )}
+      ) : <div className={estilos.previaVacia}>
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1" aria-hidden="true"><path d="M3 3h18v18H3z M3 17l5-5 4 4 3-3 6 6" /><circle cx="15" cy="8" r="2" /></svg>
+        <span>Tu obra se verá aquí</span>
+      </div>}
       <label className={estilos.campo}>
         <span>{imagen ? "Reemplazar imagen" : "Imagen de la obra"}</span>
         <input type="file" name="archivo" accept="image/jpeg,image/png,image/webp" required={!imagen}

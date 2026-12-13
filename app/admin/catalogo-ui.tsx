@@ -30,7 +30,7 @@ export function MiniaturaObra({ obra, grande = false }: { obra: ObraRegistro; gr
   const imagen = rutaImagen(obra);
   return (
     <span className={grande ? estilos.imagenDestacada : estilos.miniatura}>
-      <Image src={imagen} alt="" fill sizes={grande ? "(max-width: 700px) 100vw, 680px" : "64px"}
+      <Image src={imagen} alt="" fill sizes={grande ? "(max-width: 760px) 100vw, (min-width: 2200px) 960px, 50vw" : "80px"} loading={grande ? "eager" : "lazy"}
         unoptimized={IMAGEN_ADMINISTRADA.test(imagen)} style={{ objectPosition: obra.encuadre ?? "center" }} />
     </span>
   );
