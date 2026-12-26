@@ -7,9 +7,6 @@ import { CabeceraAdmin, Campo } from "../../../catalogo-ui";
 import { ArchivoObra, FormularioAdmin } from "../../../formulario";
 import estilos from "../../../admin.module.css";
 
-// El acceso sin sesión redirige antes de renderizar este segmento privado.
-export const instant = false;
-
 export default async function ObraAdmin({ params }: PageProps<"/admin/obras/[id]">) {
   const [{ id }, { obras, series, seriesPorId }] = await Promise.all([params, leerCatalogoAdmin()]);
   const obra = obras.find((registro) => registro.id === id);

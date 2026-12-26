@@ -149,18 +149,17 @@ export function RetratoArtista({ preload = false }: { preload?: boolean }) {
   );
 }
 
-function TarjetaObra({ obra, orden = 0, seleccion = false, individual = false }: { obra: Obra; orden?: number; seleccion?: boolean; individual?: boolean }) {
-  const tamanosImagen = individual
-    ? "(max-width: 600px) calc(100vw - 40px), (max-width: 1040px) 46vw, 38vw"
-    : seleccion
-      ? orden === 0
-        ? "(max-width: 600px) calc(100vw - 40px), (max-width: 1040px) 94vw, 30vw"
-        : "(max-width: 600px) calc(100vw - 40px), (max-width: 1040px) 46vw, 30vw"
-      : "(max-width: 600px) calc(100vw - 40px), (max-width: 1040px) 46vw, (max-width: 1599px) 30vw, (max-width: 2199px) 22vw, (max-width: 2999px) 18vw, 15vw";
+function TarjetaObra({ obra, orden = 0, seleccion = false }: { obra: Obra; orden?: number; seleccion?: boolean }) {
+  const tecnica = obra.datos.find(({ etiqueta }) => /^técnica$/i.test(etiqueta))?.valor || obra.pie;
+  const medidas = obra.datos.find(({ etiqueta }) => /medidas/i.test(etiqueta))?.valor;
+  const tamanosImagen = seleccion
+    ? "(max-width: 600px) calc(100vw - 40px), (min-width: 2000px) 600px, 30vw"
+    : "(max-width: 359px) calc(100vw - 40px), (max-width: 1040px) 44vw, (max-width: 1399px) 29vw, (min-width: 2000px) 440px, 22vw";
 
   return (
     <Link
       href={rutaObra(obra)}
+      prefetch={false}
       className="tarjeta"
       data-panoramica={obra.ajustePortada === "contain" || undefined}
       data-entrada
@@ -179,7 +178,8 @@ function TarjetaObra({ obra, orden = 0, seleccion = false, individual = false }:
       <div className="tarjeta-info">
         <div>
           <h3>{obra.titulo}</h3>
-          <p>{obra.pie}</p>
+          {tecnica && <p>{tecnica}</p>}
+          {medidas && <p className="tarjeta-medidas">{medidas}</p>}
         </div>
         <span className="tarjeta-flecha" aria-hidden="true">
           <Icono flecha="diagonal-tinta" />
@@ -190,12 +190,11 @@ function TarjetaObra({ obra, orden = 0, seleccion = false, individual = false }:
 }
 
 export function CuadriculaObras({ lista, seleccion = false }: { lista: readonly Obra[]; seleccion?: boolean }) {
-  const individual = lista.length === 1;
-  const clase = seleccion ? "catalogo catalogo--seleccion" : individual ? "catalogo catalogo--individual" : "catalogo";
+  const clase = seleccion ? "catalogo catalogo--seleccion" : "catalogo";
   return (
     <RevelarObras>
       <div className={clase}>
-        {lista.map((obra, indice) => <TarjetaObra key={obra.slug} obra={obra} orden={indice} seleccion={seleccion} individual={individual} />)}
+        {lista.map((obra, indice) => <TarjetaObra key={obra.slug} obra={obra} orden={indice} seleccion={seleccion} />)}
       </div>
     </RevelarObras>
   );

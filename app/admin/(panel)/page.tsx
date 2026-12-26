@@ -4,9 +4,6 @@ import { estadoObra, ordenDePortada } from "@/lib/catalogo/datos";
 import { CabeceraAdmin, MiniaturaObra } from "../catalogo-ui";
 import estilos from "../admin.module.css";
 
-// El acceso sin sesión redirige antes de renderizar este segmento privado.
-export const instant = false;
-
 export default async function Admin({ searchParams }: PageProps<"/admin">) {
   const [{ obras, series, seriesPorId }, { error }] = await Promise.all([leerCatalogoAdmin(), searchParams]);
   const visibles = obras.filter((obra) => estadoObra(obra, seriesPorId) === "Publicada");

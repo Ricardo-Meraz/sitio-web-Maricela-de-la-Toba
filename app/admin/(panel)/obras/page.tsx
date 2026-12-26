@@ -4,9 +4,6 @@ import { estadoObra } from "@/lib/catalogo/datos";
 import { AvisoGuardado, CabeceraAdmin, Estado, MiniaturaObra } from "../../catalogo-ui";
 import estilos from "../../admin.module.css";
 
-// El acceso sin sesión redirige antes de renderizar este segmento privado.
-export const instant = false;
-
 function normalizar(texto: string) {
   return texto.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 }

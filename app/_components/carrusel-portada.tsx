@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState, type KeyboardEvent, type TouchEvent } from "react";
-import { rutaObra, type Obra } from "../_data/catalogo";
+import { cita, rutaObra, type Obra } from "../_data/catalogo";
 import { EnlaceAccion, Icono } from "./portafolio";
 import { useMovimientoReducido } from "./movimiento";
 
@@ -16,6 +16,7 @@ export function CarruselPortada({ lista }: { lista: readonly Obra[] }) {
   const region = useRef<HTMLElement>(null);
   const toque = useRef<{ x: number; y: number } | null>(null);
   const obra = lista[actual];
+  const tecnica = obra.datos.find(({ etiqueta }) => /^técnica$/i.test(etiqueta))?.valor || obra.pie;
   const varias = lista.length > 1;
   const reproduciendo = varias && !pausado && !reducido;
 
@@ -113,78 +114,71 @@ export function CarruselPortada({ lista }: { lista: readonly Obra[] }) {
         o desliza en móvil. Espacio pausa o reanuda cuando el carrusel tiene el foco.
         {reducido ? " La reproducción automática está desactivada por tu preferencia de movimiento reducido." : ""}
       </p>}
-      <div className="portada-imagen" id="diapositivas-portada">
-        {lista.map((pieza, indice) => (
-          <div key={pieza.slug} className="portada-diapositiva" data-activa={indice === actual} data-ajuste={pieza.ajustePortada ?? "cover"} aria-hidden={indice !== actual}>
-            <Image
-              src={pieza.imagen}
-              alt=""
-              fill
-              unoptimized={pieza.imagen.startsWith("/media/obras/")}
-              sizes="100vw"
-              loading={indice === 0 ? "eager" : "lazy"}
-              className="portada-ambiente"
-            />
-            <div className="portada-lienzo">
+      <div className="portada-nombre">
+        <p className="versales">Pintora y poeta · Monterrey</p>
+        <h1>Maricela <span>de la Toba</span></h1>
+      </div>
+      <figure className="portada-exposicion">
+        <div className="portada-imagen" id="diapositivas-portada">
+          {lista.map((pieza, indice) => (
+            <div key={pieza.slug} className="portada-diapositiva" data-activa={indice === actual} aria-hidden={indice !== actual}>
               <Image
                 src={pieza.imagen}
                 alt={pieza.alt}
                 fill
                 unoptimized={pieza.imagen.startsWith("/media/obras/")}
-                sizes="(max-width: 860px) 100vw, 72vw"
-                loading={indice === 0 ? "eager" : "lazy"}
+                sizes="(max-width: 800px) calc(100vw - 40px), (min-width: 2700px) 1500px, 60vw"
+                preload={indice === 0}
+                loading={indice === 0 ? undefined : "lazy"}
                 className="portada-obra"
-                style={{ objectPosition: pieza.encuadrePortada ?? pieza.encuadre ?? "center", objectFit: pieza.ajustePortada ?? "cover" }}
               />
             </div>
-          </div>
-        ))}
-      </div>
-      <div className="portada-veladura" aria-hidden="true" />
-      <div className="portada-texto">
-        <p className="versales">Pintora y poeta · Monterrey</p>
-        <h1>Maricela <span>de la Toba</span></h1>
-        <p className="introduccion">Entre la pintura y la poesía, una mirada propia.</p>
-        <EnlaceAccion href="/galeria" apariencia="principal" flecha="derecha-tinta">Explorar galería</EnlaceAccion>
-      </div>
-      <div className="portada-inferior">
-        {varias ? <div className="carrusel-controles" role="group" aria-label="Controles del carrusel">
-          <div className="carrusel-botones">
-            <button type="button" className="carrusel-boton" onClick={() => ir(actual - 1)} aria-label="Obra anterior" aria-controls="diapositivas-portada">
-              <Icono flecha="izquierda-marfil" />
-            </button>
-            <span className="carrusel-contador" aria-hidden="true">{String(actual + 1).padStart(2, "0")} <span>/ {String(lista.length).padStart(2, "0")}</span></span>
-            <button type="button" className="carrusel-boton" onClick={() => ir(actual + 1)} aria-label="Obra siguiente" aria-controls="diapositivas-portada">
-              <span className="flecha-derecha"><Icono flecha="izquierda-marfil" /></span>
-            </button>
-            <button type="button" className="carrusel-boton" onClick={alternarReproduccion} disabled={reducido}
-              aria-label={reducido ? "Reproducción automática desactivada por movimiento reducido" : pausado ? "Reanudar carrusel" : "Pausar carrusel"}
-              title={reducido ? "Movimiento reducido: usa las flechas para explorar" : pausado ? "Reanudar" : "Pausar"}>
-              <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                {pausado || reducido ? <path d="m6 3 11 7-11 7Z" /> : <path d="M5 3h3v14H5zm7 0h3v14h-3z" />}
-              </svg>
-            </button>
-          </div>
-          <div className="carrusel-indicadores" role="group" aria-label="Elegir obra destacada">
-            {lista.map((pieza, indice) => (
-              <button type="button" key={pieza.slug} onClick={() => ir(indice)} aria-label={`Mostrar ${pieza.titulo}`}
-                aria-current={indice === actual ? "true" : undefined} aria-controls="diapositivas-portada" className="carrusel-indicador">
-                <Image src={pieza.imagen} alt="" fill unoptimized={pieza.imagen.startsWith("/media/obras/")} sizes="(min-width: 2200px) 80px, 56px" />
-              </button>
-            ))}
-          </div>
-        </div> : <div aria-hidden="true" />}
-        <div className="portada-anuncio" aria-live={reproduciendo ? "off" : "polite"} aria-atomic="true">
-          <Link className="portada-ficha" href={rutaObra(obra)} aria-label={`Ver ficha de ${obra.titulo}`}>
-            <span key={obra.slug} className="portada-ficha-texto">
-              <span className="solo-lectores">Obra {actual + 1} de {lista.length}. </span>
-              <span className="versales">Obra destacada</span>
-              <strong>{obra.titulo}</strong>
-              <span className="leyenda">{obra.pie}</span>
-            </span>
-            <span className="portada-flecha" aria-hidden="true"><Icono flecha="diagonal-marfil" /></span>
-          </Link>
+          ))}
         </div>
+        <figcaption className="portada-cedula">
+          <div className="portada-cedula-fila">
+            <div className="portada-anuncio" aria-live={reproduciendo ? "off" : "polite"} aria-atomic="true">
+              <Link className="portada-ficha" href={rutaObra(obra)} prefetch={false} aria-label={`Ver ficha de ${obra.titulo}`}>
+                <span key={obra.slug} className="portada-ficha-texto">
+                  <span className="solo-lectores">Obra {actual + 1} de {lista.length}. </span>
+                  <strong>{obra.titulo}</strong>
+                  {tecnica && <span className="leyenda">{tecnica}</span>}
+                </span>
+                <Icono flecha="diagonal-tinta" />
+              </Link>
+            </div>
+            {varias && <div className="carrusel-botones" role="group" aria-label="Controles del carrusel">
+              <button type="button" className="carrusel-boton" onClick={() => ir(actual - 1)} aria-label="Obra anterior" aria-controls="diapositivas-portada">
+                <Icono flecha="izquierda-marfil" />
+              </button>
+              <button type="button" className="carrusel-boton" onClick={() => ir(actual + 1)} aria-label="Obra siguiente" aria-controls="diapositivas-portada">
+                <span className="flecha-derecha"><Icono flecha="izquierda-marfil" /></span>
+              </button>
+              <button type="button" className="carrusel-boton" onClick={alternarReproduccion} disabled={reducido}
+                aria-label={reducido ? "Reproducción automática desactivada por movimiento reducido" : pausado ? "Reanudar carrusel" : "Pausar carrusel"}
+                title={reducido ? "Movimiento reducido: usa las flechas para explorar" : pausado ? "Reanudar" : "Pausar"}>
+                <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                  {pausado || reducido ? <path d="m6 3 11 7-11 7Z" /> : <path d="M5 3h3v14H5zm7 0h3v14h-3z" />}
+                </svg>
+              </button>
+            </div>}
+          </div>
+          {varias && <div className="carrusel-seleccion">
+            <div className="carrusel-indicadores" role="group" aria-label="Elegir obra destacada">
+              {lista.map((pieza, indice) => (
+                <button type="button" key={pieza.slug} onClick={() => ir(indice)} aria-label={`Mostrar ${pieza.titulo}`}
+                  aria-current={indice === actual ? "true" : undefined} aria-controls="diapositivas-portada" className="carrusel-indicador">
+                  <Image src={pieza.imagen} alt="" fill unoptimized={pieza.imagen.startsWith("/media/obras/")} sizes="48px" />
+                </button>
+              ))}
+            </div>
+            <span className="carrusel-contador" aria-hidden="true">{String(actual + 1).padStart(2, "0")} <span>/ {String(lista.length).padStart(2, "0")}</span></span>
+          </div>}
+        </figcaption>
+      </figure>
+      <div className="portada-presentacion">
+        <blockquote className="portada-cita">{cita}</blockquote>
+        <EnlaceAccion href="/galeria" apariencia="principal" flecha="derecha-tinta">Explorar las series</EnlaceAccion>
       </div>
     </section>
   );

@@ -294,5 +294,5 @@ export function rutaObra(obra: Obra) {
 }
 
 export function rutaSerie(serie: Serie) {
-  return "/galeria#serie-" + serie.slug;
+  return "/galeria/series/" + encodeURIComponent(serie.slug);
 }

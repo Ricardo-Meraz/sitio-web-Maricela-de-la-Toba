@@ -1,5 +1,6 @@
-import { Suspense } from "react";
-import { leerCatalogoPublico } from "@/lib/catalogo/publico";
+import type { Metadata } from "next";
+import { leerSeleccionPortada } from "@/lib/catalogo/publico";
+import { metadataPagina } from "@/lib/seo";
 import { CarruselPortada } from "./_components/carrusel-portada";
 import {
   CuadriculaObras,
@@ -10,23 +11,26 @@ import {
 } from "./_components/portafolio";
 import { cita } from "./_data/catalogo";
 
+export async function generateMetadata(): Promise<Metadata> {
+  const { destacadas } = await leerSeleccionPortada();
+  return metadataPagina({ titulo: "Pintura y poesía", ruta: "/",
+    descripcion: "Conoce a Maricela de la Toba, pintora y poeta originaria de La Paz con trayectoria en Monterrey. Recorre sus series y consulta sus obras por WhatsApp.",
+    imagen: destacadas[0]?.imagen, alt: destacadas[0]?.alt });
+}
+
 function PortadaSencilla() {
   return (
-    <section className="portada">
-      <div className="portada-texto">
+    <section className="portada portada--sin-obra">
+      <div className="portada-nombre">
         <p className="versales">Pintora y poeta · Monterrey</p>
         <h1>Maricela <span>de la Toba</span></h1>
-        <p className="introduccion">Entre la pintura y la poesía, una mirada propia.</p>
-        <EnlaceAccion href="/galeria" apariencia="principal" flecha="derecha-tinta">Explorar galería</EnlaceAccion>
       </div>
+      <div className="portada-presentacion"><blockquote className="portada-cita">{cita}</blockquote><EnlaceAccion href="/galeria" apariencia="principal" flecha="derecha-tinta">Explorar las series</EnlaceAccion></div>
     </section>
   );
 }
 
-async function SeleccionPublicada() {
-  const catalogo = await leerCatalogoPublico();
-  const destacadas = catalogo?.destacadas ?? [];
-  const seleccion = (destacadas.length ? destacadas : catalogo?.obras ?? []).slice(0, 3);
+function SeleccionPublicada({ destacadas, seleccion }: Awaited<ReturnType<typeof leerSeleccionPortada>>) {
 
   return (
     <>
@@ -49,14 +53,13 @@ async function SeleccionPublicada() {
   );
 }
 
-export default function Inicio() {
+export default async function Inicio() {
+  const seleccion = await leerSeleccionPortada();
   return (
-    <div className="sitio">
+    <div className="sitio sitio-inicio">
       <Encabezado activa="inicio" />
       <main id="contenido-inicio" className="pagina" tabIndex={-1}>
-        <Suspense fallback={<PortadaSencilla />}>
-          <SeleccionPublicada />
-        </Suspense>
+        <SeleccionPublicada {...seleccion} />
         <section className="contenedor presentacion" aria-labelledby="presentacion-artista">
           <div className="presentacion-contenido">
             <RetratoArtista />
@@ -67,7 +70,6 @@ export default function Inicio() {
                 Pintora y poeta originaria de La Paz, Baja California Sur.
                 La pintura y la escritura se encuentran en su práctica artística.
               </p>
-              <blockquote className="cita">{cita}</blockquote>
               <EnlaceAccion href="/la-artista" apariencia="piedra" flecha="derecha-tinta">
                 Conocer a la artista
               </EnlaceAccion>

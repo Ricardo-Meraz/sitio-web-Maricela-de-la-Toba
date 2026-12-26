@@ -5,9 +5,6 @@ import { CabeceraAdmin, Campo } from "../../../catalogo-ui";
 import { FormularioAdmin } from "../../../formulario";
 import estilos from "../../../admin.module.css";
 
-// El acceso sin sesión redirige antes de renderizar este segmento privado.
-export const instant = false;
-
 export default async function SerieAdmin({ params }: PageProps<"/admin/series/[id]">) {
   const [{ id }, { series }] = await Promise.all([params, leerCatalogoAdmin()]);
   const serie = series.find((registro) => registro.id === id);

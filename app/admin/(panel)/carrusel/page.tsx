@@ -5,9 +5,6 @@ import { AvisoGuardado, CabeceraAdmin } from "../../catalogo-ui";
 import { EditorPortada } from "./editor";
 import estilos from "../../admin.module.css";
 
-// El acceso sin sesión redirige antes de renderizar este segmento privado.
-export const instant = false;
-
 export default async function CarruselAdmin({ searchParams }: PageProps<"/admin/carrusel">) {
   const [{ obras, seriesPorId }, { guardado }] = await Promise.all([leerCatalogoAdmin(), searchParams]);
   const visibles = obras.filter((obra) => estadoObra(obra, seriesPorId) === "Publicada");

@@ -1,6 +1,8 @@
 export function configuracionSupabase() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
-  const clave = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim();
+  // Las variables del servidor permiten pruebas aisladas sin cambiar .env.local.
+  // Conserva las variables públicas ya configuradas como alternativa.
+  const url = process.env.SUPABASE_URL?.trim() || process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
+  const clave = process.env.SUPABASE_PUBLISHABLE_KEY?.trim() || process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim();
 
   if (!url || !URL.canParse(url) || !clave?.startsWith("sb_publishable_")) {
     return null;

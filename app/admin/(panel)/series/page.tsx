@@ -3,9 +3,6 @@ import { leerCatalogoAdmin } from "@/lib/admin/catalogo";
 import { AvisoGuardado, CabeceraAdmin, Estado, MiniaturaObra } from "../../catalogo-ui";
 import estilos from "../../admin.module.css";
 
-// El acceso sin sesión redirige antes de renderizar este segmento privado.
-export const instant = false;
-
 export default async function SeriesAdmin({ searchParams }: PageProps<"/admin/series">) {
   const [{ series, obras }, { guardado }] = await Promise.all([leerCatalogoAdmin(), searchParams]);
   const conteo = new Map<string, number>();

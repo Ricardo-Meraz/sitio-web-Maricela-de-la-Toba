@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
+import { urlSitio } from "@/lib/seo";
 import "./globals.css";
 
 const firma = localFont({
@@ -27,6 +28,7 @@ const texto = localFont({
 });
 
 export const metadata: Metadata = {
+  metadataBase: urlSitio,
   title: {
     default: "Maricela de la Toba · Portafolio",
     template: "%s · Maricela de la Toba",
